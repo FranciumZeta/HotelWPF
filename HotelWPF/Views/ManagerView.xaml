@@ -1,0 +1,78 @@
+﻿<UserControl x:Class="HotelWPF.Views.ManagerView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Loaded="UserControl_Loaded">
+    <Grid Margin="15">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="280"/>
+            <ColumnDefinition Width="15"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+      
+        <Border Grid.Column="0" BorderBrush="#D0D7DE" BorderThickness="1" CornerRadius="6" Padding="15" Background="White" VerticalAlignment="Top">
+            <StackPanel>
+                <TextBlock Text="Добавить номер" FontSize="16" FontWeight="Bold" Margin="0,0,0,15"/>
+
+                <TextBlock Text="Номер комнаты (например, 101):" Foreground="#555"/>
+                <TextBox x:Name="txtRoomNumber" Height="30" VerticalContentAlignment="Center" Padding="6,0" Margin="0,4,0,12"/>
+
+                <TextBlock Text="Вместимость (человек):" Foreground="#555"/>
+                <TextBox x:Name="txtCapacity" Height="30" VerticalContentAlignment="Center" Padding="6,0" Margin="0,4,0,12"/>
+
+                <TextBlock Text="Цена за ночь:" Foreground="#555"/>
+                <TextBox x:Name="txtPrice" Height="30" VerticalContentAlignment="Center" Padding="6,0" Margin="0,4,0,18"/>
+
+                <Button Content="Добавить номер" Height="36" Background="#2E7D32" Foreground="White"
+                        FontWeight="SemiBold" BorderThickness="0" Cursor="Hand" Click="BtnAddRoom_Click"/>
+            </StackPanel>
+        </Border>
+
+      
+        <Grid Grid.Column="2">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="180"/>
+            </Grid.RowDefinitions>
+
+            <!-- Фильтр даты проверки статуса -->
+            <Border Grid.Row="0" Background="#F5F7FA" Padding="10" CornerRadius="6" Margin="0,0,0,10">
+                <DockPanel>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="Проверить занятость на дату:" VerticalAlignment="Center" FontWeight="SemiBold" Margin="0,0,8,0"/>
+                        <DatePicker x:Name="dpStatusDate" Width="140" SelectedDateChanged="DpStatusDate_SelectedDateChanged" Margin="0,0,12,0"/>
+                        <Button Content="Обновить" Padding="12,4" Click="BtnRefresh_Click"/>
+                    </StackPanel>
+                    <Button Content="Удалить выбранный номер" HorizontalAlignment="Right" Padding="10,4"
+                            Background="#FFEBEE" Foreground="#C62828" BorderBrush="#EF9A9A" Click="BtnDeleteRoom_Click"/>
+                </DockPanel>
+            </Border>
+
+         
+            <DataGrid x:Name="dgRooms" Grid.Row="1" AutoGenerateColumns="False" IsReadOnly="True"
+                      SelectionMode="Single" CanUserAddRows="False" GridLinesVisibility="Horizontal">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Занято мест" Binding="{Binding GuestsCountText}" Width="85"/>
+                    <DataGridTextColumn Header="Гости" Binding="{Binding GuestsSummary}" Width="170"/>
+                    <DataGridTextColumn Header="Период брони" Binding="{Binding BookingPeriod}" Width="*"/>
+                </DataGrid.Columns>
+            </DataGrid>
+
+            <TextBlock Grid.Row="2" Text="Журнал всех бронирований отеля" FontSize="14" FontWeight="Bold" Margin="0,12,0,6"/>
+
+            <DataGrid x:Name="dgAllBookings" Grid.Row="3" AutoGenerateColumns="False" IsReadOnly="True"
+                      CanUserAddRows="False" GridLinesVisibility="Horizontal">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Номер" Binding="{Binding RoomNumber}" Width="75"/>
+                    <DataGridTextColumn Header="Мест" Binding="{Binding GuestsCountText}" Width="65"/>
+                    <DataGridTextColumn Header="Гости" Binding="{Binding GuestsSummary}" Width="210"/>
+                    <DataGridTextColumn Header="Начало (заезд)" Binding="{Binding CheckIn, StringFormat={}{0:dd.MM.yyyy HH:mm}}" Width="145"/>
+                    <DataGridTextColumn Header="Окончание (выезд)" Binding="{Binding CheckOut, StringFormat={}{0:dd.MM.yyyy HH:mm}}" Width="145"/>
+                    <DataGridTextColumn Header="Сумма" Binding="{Binding TotalPrice, StringFormat={}{0:N2}}" Width="90"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Grid>
+    </Grid>
+</UserControl>
