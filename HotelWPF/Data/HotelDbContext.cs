@@ -1,4 +1,4 @@
-﻿using HotelWPF.Models;
+using HotelWPF.Models;
 using Microsoft.EntityFrameworkCore;
 using System.Reflection.Emit;
 
@@ -9,6 +9,7 @@ public class HotelDbContext : DbContext
     public DbSet<Room> Rooms => Set<Room>();
     public DbSet<Booking> Bookings => Set<Booking>();
     public DbSet<BookingGuest> BookingGuests => Set<BookingGuest>();
+    public DbSet<User> Users => Set<User>();
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
@@ -20,6 +21,12 @@ public class HotelDbContext : DbContext
         modelBuilder.Entity<Room>(entity =>
         {
             entity.HasIndex(r => r.RoomNumber).IsUnique();
+        });
+
+        modelBuilder.Entity<User>(entity =>
+        {
+            entity.HasIndex(u => u.Login).IsUnique();
+            entity.Property(u => u.Role).HasConversion<int>();
         });
 
         modelBuilder.Entity<Booking>(entity =>

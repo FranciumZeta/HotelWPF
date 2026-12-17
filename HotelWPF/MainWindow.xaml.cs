@@ -1,42 +1,44 @@
-﻿using HotelWPF.Views;
-
+using HotelWPF.Models;
+using HotelWPF.Views;
 using System.Windows;
-using System.Windows.Media;
 
 namespace HotelWPF;
 
 public partial class MainWindow : Window
 {
-    public MainWindow()
+    private readonly User _user;
+
+    public MainWindow(User user)
     {
         InitializeComponent();
-        ShowReception();
+        _user = user;
+
+        txtUser.Text = $"{_user.FullName} ({_user.Role.ToDisplayName()})";
+
+        // Каждая роль видит только свой раздел
+        if (_user.Role.CanUseReception())
+        {
+            txtTitle.Text = "Отель • Ресепшен";
+            MainContent.Content = new ReceptionView();
+        }
+        else if (_user.Role.CanUseManagement())
+        {
+            txtTitle.Text = "Отель • Управление";
+            MainContent.Content = new ManagerView();
+        }
+        else
+        {
+            MessageBox.Show("Для вашей роли нет доступных разделов.", "Доступ запрещён",
+                MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
     }
 
-    private void BtnReception_Click(object sender, RoutedEventArgs e) => ShowReception();
-    private void BtnManager_Click(object sender, RoutedEventArgs e) => ShowManager();
-
-    private void ShowReception()
+    private void BtnLogout_Click(object sender, RoutedEventArgs e)
     {
-        MainContent.Content = new ReceptionView();
-        SetActiveButton(isReception: true);
-    }
-
-    private void ShowManager()
-    {
-        MainContent.Content = new ManagerView();
-        SetActiveButton(isReception: false);
-    }
-
-    private void SetActiveButton(bool isReception)
-    {
-        var activeBg = new SolidColorBrush(Color.FromRgb(59, 130, 246));
-        var inactiveBg = new SolidColorBrush(Color.FromRgb(51, 65, 85));
-
-        btnReception.Background = isReception ? activeBg : inactiveBg;
-        btnReception.Foreground = Brushes.White;
-
-        btnManager.Background = !isReception ? activeBg : inactiveBg;
-        btnManager.Foreground = Brushes.White;
+        // Окно входа открывается до закрытия текущего окна, чтобы приложение не завершилось
+        var current = this;
+        App.ShowLogin();
+        if (!ReferenceEquals(Application.Current.MainWindow, current))
+            current.Close();
     }
 }
